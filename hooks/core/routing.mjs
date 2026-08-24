@@ -339,6 +339,18 @@ const SAFE_COMMAND_PATTERNS = [
 const SHELL_CONTROL_OPERATORS = /[|`\n\r]|\$\(|>>|>|<(?!<)|&(?!&)|&&|\|\||;/;
 
 /**
+ * RTK is a transparent command wrapper for boundedness checks only.
+ *
+ * This does NOT trust RTK to make arbitrary output safe: the unwrapped
+ * command must still match the existing conservative allowlist. `rtk proxy`
+ * is handled the same way because it deliberately preserves raw output.
+ */
+function unwrapRtkForBoundedness(command) {
+  const match = /^rtk\s+(?:proxy\s+)?(.+)$/.exec(command);
+  return match?.[1]?.trim() || command;
+}
+
+/**
  * @param {string} command Raw Bash command string from the hook payload.
  * @returns {boolean} true when the command's output is bounded enough that
  *   the routing nudge would be noise. Conservative — unknown commands
@@ -348,7 +360,8 @@ export function isStructurallyBounded(command) {
   if (!command) return false;
   const trimmed = command.trim();
   if (SHELL_CONTROL_OPERATORS.test(trimmed)) return false;
-  return SAFE_COMMAND_PATTERNS.some(rx => rx.test(trimmed));
+  const candidate = unwrapRtkForBoundedness(trimmed);
+  return SAFE_COMMAND_PATTERNS.some(rx => rx.test(candidate));
 }
 
 // Try to import security module — may not exist

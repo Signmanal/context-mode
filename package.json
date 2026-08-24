@@ -68,6 +68,7 @@
     "skills",
     ".claude-plugin",
     ".codex-plugin",
+    ".hermes-plugin",
     ".openclaw-plugin",
     "openclaw.plugin.json",
     "start.mjs",

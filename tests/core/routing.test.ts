@@ -71,6 +71,13 @@ describe("Routing: Subagents (Agent only — Task removed per #241)", () => {
     expect(prompt).toContain("FTS5 chunk title");
   });
 
+  it("Agent routing block preserves raw evidence when RTK is installed", () => {
+    const decision = routePreToolUse("Agent", { prompt: "test" }, "/test");
+    const prompt = decision.updatedInput.prompt;
+    expect(prompt).toContain("rtk proxy");
+    expect(prompt).toContain("complete evidence");
+  });
+
   it("Agent block includes the ToolSearch bootstrap for deferred ctx_* tools on claude-code (#724)", () => {
     const decision = routePreToolUse("Agent", { prompt: "test" }, "/test", "claude-code");
     const prompt = decision.updatedInput.prompt;
@@ -287,6 +294,18 @@ describe("Bash structurally-bounded allowlist (#463)", () => {
     expect(isStructurallyBounded("pwd | cat")).toBe(false);
     expect(isStructurallyBounded("")).toBe(false);
     expect(isStructurallyBounded(undefined as unknown as string)).toBe(false);
+  });
+
+  it("isStructurallyBounded — treats RTK as transparent only for already-bounded commands", () => {
+    expect(isStructurallyBounded("rtk git status")).toBe(true);
+    expect(isStructurallyBounded("rtk proxy git status")).toBe(true);
+    expect(isStructurallyBounded("rtk git log -5")).toBe(true);
+
+    expect(isStructurallyBounded("rtk git log")).toBe(false);
+    expect(isStructurallyBounded("rtk proxy npm test")).toBe(false);
+    expect(isStructurallyBounded("rtk pytest -q")).toBe(false);
+    expect(isStructurallyBounded("rtk git status && cat huge.log")).toBe(false);
+    expect(isStructurallyBounded("rtk proxy git status\ncat huge.log")).toBe(false);
   });
 });
 

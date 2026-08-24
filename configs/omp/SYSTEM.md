@@ -1,6 +1,6 @@
 # context-mode — MANDATORY routing rules
 
-context-mode MCP tools available. Rules protect context window from flooding. One unrouted command dumps 56 KB into context. context-mode delivers via MCP for OMP; native OMP `pre`/`post` tool-call hooks are not yet wired by this adapter, so these rules are the only enforcement path. Treat them as MUST.
+context-mode MCP tools available. Rules protect context window from flooding. One unrouted command dumps 56 KB into context. The OMP plugin supplies native tool-call protection when installed; these rules remain the model-side fallback. Treat them as MUST.
 
 ## Think in Code — MANDATORY
 
@@ -9,7 +9,7 @@ Analyze/count/filter/compare/search/parse/transform data: **write code** via `ct
 ## BLOCKED — do NOT use
 
 ### curl / wget — FORBIDDEN
-Dumps raw HTTP into context. No hook fallback for OMP today; rule-only enforcement.
+Dumps raw HTTP into context. The OMP plugin blocks this path when installed; do not retry around it.
 Use: `ctx_fetch_and_index(url, source)` or `ctx_execute(language: "javascript", code: "const r = await fetch(...)")`
 
 ### Inline HTTP — FORBIDDEN
@@ -25,6 +25,9 @@ Use: `ctx_fetch_and_index(url, source)` then `ctx_search(queries)`
 ### shell (>20 lines output)
 `shell` ONLY for: `git`, `mkdir`, `rm`, `mv`, `cd`, `ls`, `npm install`, `pip install`.
 Otherwise: `ctx_batch_execute(commands, queries)` or `ctx_execute(language: "javascript", code: "...")`. Use `language: "shell"` only when code matches the host shell.
+
+### RTK coordination
+When context-mode will analyze or search command output, run the inner command raw so the sandbox receives complete evidence. If RTK accounting is explicitly required, use `rtk proxy <cmd>`. Do not pass filtered `rtk <cmd>` output into context-mode.
 
 ### read (for analysis)
 Reading to **edit** → `read` correct. Reading to **analyze/explore/summarize** → `ctx_execute_file(path, language, code)`.

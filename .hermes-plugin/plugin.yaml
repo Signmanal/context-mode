@@ -1,0 +1,9 @@
+name: hermes-context-mode
+version: "1.0.169"
+description: Route high-output Hermes terminal work through Context Mode.
+hooks:
+  - pre_tool_call
+  - pre_llm_call
+provides_hooks:
+  - pre_tool_call
+  - pre_llm_call
